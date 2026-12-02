@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Test Difícil 40 Preguntes · MP0487 AEA A1 (RA1–RA2)</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --card2: #1e293b;
+    --border: #283548;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --ok: #22c55e;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --bad: #ef4444;
+    --bad-bg: rgba(239, 68, 68, 0.14);
+    --warn: #f59e0b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    padding-bottom: 90px;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); padding: 10px 14px;
+  }
+  .top-row {
+    max-width: 820px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 15px; letter-spacing: -0.01em; color: #fff; }
+  .brand span { color: var(--accent); }
+  .stats { display: flex; gap: 6px; font-size: 12px; font-weight: 700; flex-wrap: wrap; }
+  .pill {
+    padding: 4px 9px; border-radius: 999px; background: var(--card2);
+    border: 1px solid var(--border); color: var(--text);
+  }
+  .pill.ok { color: #86efac; border-color: rgba(34,197,94,0.4); }
+  .pill.bad { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+  .pill.nota { color: #fde68a; border-color: rgba(245,158,11,0.45); }
+  .prog-wrap { max-width: 820px; margin: 8px auto 0; height: 5px; background: var(--card2); border-radius: 99px; overflow: hidden; }
+  .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .25s ease; }
+
+  .container { max-width: 820px; margin: 14px auto; padding: 0 12px; }
+
+  .controls {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button.ctrl {
+    background: var(--card2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all .15s;
+  }
+  button.ctrl:hover { border-color: var(--accent); }
+  button.ctrl.active { background: var(--accent); color: #0b1120; border-color: var(--accent); font-weight: 800; }
+  button.ctrl.primary { background: linear-gradient(135deg, #0284c7, #6366f1); color: #fff; border: none; font-weight: 700; }
+  button.ctrl.danger { border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+  button.ctrl.success { border-color: rgba(34,197,94,0.5); color: #86efac; }
+
+  .banner-info {
+    font-size: 12.5px; color: var(--muted); background: rgba(56,189,248,0.08);
+    border: 1px solid rgba(56,189,248,0.22); border-radius: 10px; padding: 8px 11px;
+  }
+  .banner-info b { color: #e0f2fe; }
+
+  .q-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 15px; margin-bottom: 12px; transition: border-color .2s;
+  }
+  .q-card.is-ok { border-color: rgba(34,197,94,0.55); }
+  .q-card.is-bad { border-color: rgba(239,68,68,0.6); }
+  .q-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px; font-size: 11.5px; font-weight: 700;
+  }
+  .tag { padding: 3px 8px; border-radius: 6px; letter-spacing: 0.02em; }
+  .tag.A11 { background: rgba(56,189,248,0.16); color: #7dd3fc; }
+  .tag.A12 { background: rgba(251,146,60,0.16); color: #fdba74; }
+  .tag.A13 { background: rgba(167,139,250,0.16); color: #c4b5fd; }
+  .q-num { color: var(--muted); }
+  .q-text { font-size: 15.5px; font-weight: 650; margin: 0 0 12px; color: #f8fafc; }
+
+  .opts { display: flex; flex-direction: column; gap: 8px; }
+  .opts.vf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  button.opt {
+    text-align: left; width: 100%; background: var(--card2); color: var(--text);
+    border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 12px 13px; font-size: 14px; line-height: 1.4; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 10px; transition: all .15s;
+  }
+  button.opt:active { transform: scale(0.99); }
+  button.opt:hover:not(:disabled) { border-color: var(--accent); background: #243247; }
+  .opt-letter {
+    flex: 0 0 24px; height: 24px; border-radius: 6px; background: rgba(148,163,184,0.15);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; color: var(--accent); margin-top: 1px;
+  }
+  button.opt.selected { border-color: var(--accent); background: rgba(56,189,248,0.14); }
+  button.opt.correct { border-color: var(--ok); background: var(--ok-bg); color: #dcfce7; }
+  button.opt.correct .opt-letter { background: var(--ok); color: #052e16; }
+  button.opt.wrong { border-color: var(--bad); background: var(--bad-bg); color: #fee2e2; }
+  button.opt.wrong .opt-letter { background: var(--bad); color: #fff; }
+  button.opt:disabled { cursor: default; }
+
+  .exp {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 13px;
+    line-height: 1.45; display: none;
+  }
+  .exp.show { display: block; }
+  .exp.ok { background: rgba(34,197,94,0.1); border-left: 3.5px solid var(--ok); color: #bbf7d0; }
+  .exp.bad { background: rgba(239,68,68,0.1); border-left: 3.5px solid var(--bad); color: #fecaca; }
+
+  .summary-box {
+    background: linear-gradient(145deg, #111827, #172554);
+    border: 1.5px solid rgba(56,189,248,0.4); border-radius: 16px;
+    padding: 18px; margin-top: 16px; text-align: center; display: none;
+  }
+  .summary-box.show { display: block; }
+  .big-grade { font-size: 38px; font-weight: 900; color: #38bdf8; margin: 4px 0; }
+  .grade-msg { font-size: 14px; color: #cbd5e1; margin-bottom: 12px; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #22c55e; color: #052e16; font-weight: 800; font-size: 13px;
+    padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 99;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 520px) {
+    .q-text { font-size: 15px; }
+    button.opt { padding: 12px 11px; font-size: 13.8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="brand">MP0487 · <span>Test Difícil A1 (40)</span></div>
+    <div class="stats">
+      <span class="pill" id="st-done">0/40</span>
+      <span class="pill ok" id="st-ok">✓ 0</span>
+      <span class="pill bad" id="st-bad">✗ 0</span>
+      <span class="pill nota" id="st-nota">Nota: —</span>
+    </div>
+  </div>
+  <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <div class="banner-info">
+      <b>Nivell Examen Real (RA1–RA2, sense Git):</b> totes les opcions tenen una llargada semblant i s'ordenen aleatòriament. No et fiïs de «la més llarga»!
+    </div>
+    <div class="btn-row" id="mode-row">
+      <button class="ctrl active" id="btn-mode-instant" onclick="setMode('instant')">⚡ Correcció immediata</button>
+      <button class="ctrl" id="btn-mode-exam" onclick="setMode('exam')">📝 Mode Examen (nota al final)</button>
+      <button class="ctrl primary" id="btn-grade-exam" style="display:none" onclick="gradeExam()">✅ Corregir Examen Ara</button>
+    </div>
+    <div class="btn-row" id="filter-row">
+      <button class="ctrl active" data-f="ALL" onclick="setFilter('ALL')">Totes (40)</button>
+      <button class="ctrl" data-f="A1.1" onclick="setFilter('A1.1')">A1.1 Traducció</button>
+      <button class="ctrl" data-f="A1.2" onclick="setFilter('A1.2')">A1.2 IDE / .NET</button>
+      <button class="ctrl" data-f="A1.3" onclick="setFilter('A1.3')">A1.3 Àgils</button>
+      <button class="ctrl danger" data-f="FAILED" onclick="setFilter('FAILED')">Només fallades</button>
+    </div>
+    <div class="btn-row">
+      <button class="ctrl" onclick="shuffleAll()">🔀 Barrejar preguntes i opcions</button>
+      <button class="ctrl success" onclick="copyResults()">📋 Copiar resultats</button>
+      <button class="ctrl danger" onclick="resetAll()">🔄 Reiniciar tot</button>
+    </div>
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="summary-box" id="summary-box">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.08em;color:#7dd3fc;text-transform:uppercase">Resultat Final · MP0487 AEA A1</div>
+    <div class="big-grade" id="sum-grade">0.00 / 10</div>
+    <div class="grade-msg" id="sum-msg"></div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="ctrl primary" onclick="retryFailed()">🎯 Repetir només les fallades</button>
+      <button class="ctrl success" onclick="copyResults()">📋 Copiar resultats</button>
+      <button class="ctrl" onclick="resetAll()">🔄 Tornar a començar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Resultats copiats!</div>
+
+<script>
+const RAW_QUESTIONS = [{"id": 1, "bloc": "A1.1", "type": "mcq", "q": "Quan executes una aplicació instal·lada al disc SSD, quin recorregut segueixen les seves instruccions perquè la CPU les pugui processar?", "opts": ["El sistema operatiu les carrega primer a la RAM i la CPU les llegeix des d'allà.", "La CPU llegeix el fitxer binari directament del disc SSD sense passar per la RAM.", "El compilador reescriu el programa al disc i el processador l'executa des dels perifèrics.", "La memòria RAM envia el codi font sense traduir als perifèrics de sortida del sistema."], "ans": 0, "exp": "La CPU mai executa directament des del disc: primer es carrega a la memòria principal (RAM) i des d'allà la CPU executa el binari."}, {"id": 2, "bloc": "A1.1", "type": "mcq", "q": "Un equip està definint els diagrames de classes UML i l'esquema de taules de la base de dades MariaDB abans d'escriure codi. En quina fase del SDLC es troben?", "opts": ["Anàlisi de requeriments", "Disseny del sistema", "Codificació i construcció", "Proves d'integració"], "ans": 1, "exp": "Anàlisi defineix QUÈ ha de fer l'app (requisits); Disseny defineix COM es construirà (arquitectura, BD i diagrames UML)."}, {"id": 3, "bloc": "A1.1", "type": "mcq", "q": "Una aplicació que ja porta dos anys en producció deixa d'obrir-se correctament després que l'empresa actualitzi tots els PCs a una nova versió de Windows. Quin manteniment cal fer?", "opts": ["Manteniment correctiu", "Manteniment adaptatiu", "Manteniment evolutiu", "Manteniment funcional"], "ans": 1, "exp": "Adaptar un software existent a un canvi de l'entorn (nou SO, nova versió de .NET o BD) sense afegir funcions noves és manteniment adaptatiu."}, {"id": 4, "bloc": "A1.1", "type": "mcq", "q": "Quin dels requisits següents és un REQUISIT NO FUNCIONAL definit a la fase d'Anàlisi?", "opts": ["L'usuari pot exportar la factura mensual en format PDF.", "El sistema calcula automàticament l'IVA de cada comanda.", "Totes les pantalles han de respondre en menys de dos segons.", "L'administrador pot donar d'alta nous treballadors a la BD."], "ans": 2, "exp": "Els requisits no funcionals defineixen qualitats (rendiment, seguretat, usabilitat), no accions concretes del negoci."}, {"id": 5, "bloc": "A1.1", "type": "mcq", "q": "Quina afirmació compara CORRECTAMENT els llenguatges de 1a generació (1GL) amb els de 2a generació (2GL)?", "opts": ["Els 1GL són independents de la CPU, mentre que els 2GL només corren en processadors x86.", "Tant 1GL com 2GL depenen de la CPU, però 2GL usa mnemotècnics i necessita assemblador.", "Els 2GL són executats directament pel processador sense cap traductor intermedi, a diferència dels 1GL.", "Els 1GL usen regles lògiques declaratives i els 2GL usen paraules semblants a l'anglès."], "ans": 1, "exp": "Tots dos són de baix nivell i dependents de la màquina; 1GL és binari directe i 2GL usa mnemotècnics (MOV, ADD) traduïts per un assemblador."}, {"id": 6, "bloc": "A1.1", "type": "mcq", "q": "Com es classifiquen per generació aquests tres llenguatges en ordre estricte: C#, SQL i Prolog?", "opts": ["2GL, 3GL i 4GL", "3GL, 4GL i 5GL", "3GL, 5GL i 4GL", "4GL, 3GL i 5GL"], "ans": 1, "exp": "C# és 3GL (alt nivell procedimental), SQL és 4GL (declaratiu per a dades) i Prolog és 5GL (IA i restriccions lògiques)."}, {"id": 7, "bloc": "A1.1", "type": "mcq", "q": "En programació modular, quina és la diferència exacta entre una ACCIÓ i una FUNCIÓ?", "opts": ["L'acció només s'usa en POO i la funció només en programació lògica.", "L'acció fa una tasca sense retornar valor i la funció retorna un resultat.", "La funció modifica variables globals de la RAM i l'acció no pot rebre paràmetres d'entrada.", "L'acció s'executa en temps de compilació i la funció en temps d'execució."], "ans": 1, "exp": "En programació modular: les accions (void) fan una tasca sense retornar valor; les funcions retornen un resultat."}, {"id": 8, "bloc": "A1.1", "type": "mcq", "q": "Tenim la classe pare Vehicle amb el mètode Arrancar(). Les classes Cotxe i Moto reescriuen Arrancar() perquè cadascuna encengui el motor a la seva manera. Quin pilar de la POO il·lustra aquest comportament?", "opts": ["Encapsulació", "Abstracció", "Polimorfisme", "Modularitat"], "ans": 2, "exp": "Que una mateixa operació (Arrancar()) es comporti de manera diferent segons l'objecte que l'executa és Polimorfisme. (Reutilitzar atributs del pare seria Herència)."}, {"id": 9, "bloc": "A1.1", "type": "mcq", "q": "Declarar privats els atributs d'una classe (com saldo o velocitat) perquè no es puguin alterar directament des de fora i obligar a passar per mètodes controlats correspon al pilar de:", "opts": ["Abstracció", "Polimorfisme", "Herència", "Encapsulació"], "ans": 3, "exp": "L'encapsulació protegeix les dades internes d'un objecte impedint l'accés extern directe."}, {"id": 10, "bloc": "A1.1", "type": "mcq", "q": "Un programa defineix una base de coneixement amb fets (pare(pere, joan)) i regles (avi(X,Y) :- ...), i el motor d'inferència dedueix respostes a consultes. A quin paradigma pertany?", "opts": ["Paradigma funcional", "Paradigma imperatiu", "Paradigma lògic", "Paradigma modular"], "ans": 2, "exp": "Fets + regles + consultes + motor d'inferència (ex: Prolog) defineixen el paradigma lògic."}, {"id": 11, "bloc": "A1.1", "type": "mcq", "q": "Quin és l'ordre exacte de les 4 etapes de compilació d'un programa escrit en C?", "opts": ["Compilador → Preprocessador → Linkador → Assemblador", "Preprocessador → Assemblador → Compilador → Linkador", "Preprocessador → Compilador → Assemblador → Linkador", "Assemblador → Preprocessador → Compilador → Linkador"], "ans": 2, "exp": "Ordre en C: 1. Preprocessador (#include) → 2. Compilador (a ASM) → 3. Assemblador (codi objecte .o) → 4. Linkador/Muntador (+ llibreries → .exe)."}, {"id": 12, "bloc": "A1.1", "type": "mcq", "q": "En el procés de compilació d'un llenguatge compilat pur com C, quina funció compleix el LINKADOR (o muntador)?", "opts": ["Tradueix el codi font línia a línia directament a la RAM durant l'execució.", "Combina el codi objecte amb les llibreries externes per crear l'executable.", "Expandeix les directives #include abans que actuï el compilador principal.", "Converteix el codi intermedi CIL en instruccions binàries mitjançant el JIT."], "ans": 1, "exp": "El programa objecte (.o) encara no és executable: el linkador/muntador hi enllaça les llibreries per generar l'executable (.exe)."}, {"id": 13, "bloc": "A1.1", "type": "mcq", "q": "En el model semicompilat de C# / .NET, quina peça tradueix el codi intermedi CIL a codi màquina natiu de la CPU en el moment d'executar l'app?", "opts": ["El compilador Roslyn durant la fase de Build del projecte C#", "El compilador JIT dins del CLR", "El preprocessador integrat al fitxer .csproj", "L'intèrpret de comandes del sistema operatiu"], "ans": 1, "exp": "Roslyn compila Program.cs → CIL (.dll/.exe). Després, en executar-se, el CLR fa servir el compilador JIT (Just-In-Time) per passar CIL → binari natiu."}, {"id": 14, "bloc": "A1.1", "type": "mcq", "q": "El teu programa en C# compila sense avisos i acaba d'executar-se sense petar, però mostra una àrea errònia perquè vas posar un signe '+' en lloc de '*'. Quin tipus d'error és?", "opts": ["Error de compilació", "Error en temps d'execució", "Error de lògica", "Error de muntatge"], "ans": 2, "exp": "Compilació = sintaxi (no genera .dll); Execució = peta en córrer (excepció); Lògica = compila i corre, però el resultat és incorrecte."}, {"id": 15, "bloc": "A1.1", "type": "vf", "q": "CERT O FALS: En un llenguatge compilat pur com C, perquè un usuari pugui executar el programa final ha de tenir tant l'executable (.exe) com el fitxer de codi font (.c).", "ans": 1, "exp": "FALS! Un dels grans avantatges dels llenguatges compilats purs és que l'executable funciona de forma autònoma SENSE necessitar el codi font original."}, {"id": 16, "bloc": "A1.2", "type": "mcq", "q": "Quina diferència fonamental existeix entre Visual Studio 2026 i Visual Studio Code?", "opts": ["VS Code és un IDE complet amb compilador inclòs i Visual Studio és un editor lleuger.", "Visual Studio és multiplataforma amb extensions i VS Code només funciona a Windows.", "Visual Studio és un IDE complet amb Workloads i VS Code és un editor sense compilador de sèrie.", "Tots dos inclouen el compilador de C++, Java i C# preinstal·lat sense cap configuració extra."], "ans": 2, "exp": "Visual Studio = IDE complet (Windows, Workloads). VS Code = editor de codi multiplataforma molt lleuger que NO porta compilador per defecte."}, {"id": 17, "bloc": "A1.2", "type": "mcq", "q": "Quina parella d'IDEs del mercat pertany respectivament a la fundació Apache i a JetBrains?", "opts": ["Eclipse i Visual Studio", "NetBeans i IntelliJ IDEA", "Cursor i Windsurf", "VS Code i NetBeans"], "ans": 1, "exp": "NetBeans és mantingut per Apache; IntelliJ IDEA i Rider són de JetBrains (Eclipse és d'Eclipse Foundation)."}, {"id": 18, "bloc": "A1.2", "type": "mcq", "q": "Quan fas servir eines d'IA integrades a l'IDE (com GitHub Copilot, Cursor o Windsurf), quina afirmació reflecteix el criteri professional correcte?", "opts": ["El codi generat per la IA ja ve verificat i no cal provar-lo ni revisar-lo.", "Només serveixen per a llenguatges interpretats i no funcionen amb C# ni .NET.", "Agilitzen la feina, però requereixen supervisió humana perquè poden generar errors.", "Substitueixen completament el depurador i el compilador dins l'entorn de treball."], "ans": 2, "exp": "La IA accelera la creació de codi i suggereix solucions, però sempre cal supervisar-la perquè pot cometre errors o malinterpretar requisits."}, {"id": 19, "bloc": "A1.2", "type": "mcq", "q": "Estàs depurant un programa a Visual Studio aturat en una línia que crida la funció CalcularDescompte(). Vols ENTRAR DINS d'aquesta funció per inspeccionar-la línia a línia. Quina tecla prems?", "opts": ["F5", "F9", "F10", "F11"], "ans": 3, "exp": "F11 (Step Into) entra dins del mètode cridat. F10 (Step Over) executa la funció d'una tirada sense entrar-hi; F9 posa/treu breakpoints; F5 continua."}, {"id": 20, "bloc": "A1.2", "type": "mcq", "q": "A Visual Studio Code, tens un perfil personal amb tema fosc i mida de lletra 14, però obres un projecte amb un fitxer Workspace que defineix mida de lletra 16 i formatació pròpia. Quina configuració s'aplica?", "opts": ["Preval la del perfil Default perquè mai no es pot sobreescriure.", "Preval la del perfil personal d'usuari per sobre de qualsevol projecte.", "Preval la configuració del Workspace, que sobreescriu la del perfil.", "VS Code bloqueja l'editor fins que exportis el perfil a GitHub Gist."], "ans": 2, "exp": "Regla clau de VS Code: les configuracions definides al Workspace sempre prevalen i sobreescriuen les del perfil d'usuari!"}, {"id": 21, "bloc": "A1.2", "type": "mcq", "q": "Quina extensió de VS Code fa anàlisi estàtica en temps real per avisar-te de males pràctiques ('code smells') i vulnerabilitats de seguretat?", "opts": ["Prettier", "SonarLint", "Emmet", "Live Server"], "ans": 1, "exp": "SonarLint detecta code smells i vulnerabilitats en temps real. (Prettier formata el codi; Emmet expandeix HTML; Live Server munta un servidor web local)."}, {"id": 22, "bloc": "A1.2", "type": "mcq", "q": "Quina funció té exactament el fitxer de Solució (.sln / .slnx) dins d'un ecosistema .NET?", "opts": ["Conté tot el codi font C# compilat en llenguatge intermedi CIL.", "Agrupa i organitza un o més projectes relacionats sense contenir codi C#.", "Emmagatzema físicament els paquets NuGet descarregats del repositori.", "Defineix exclusivament les tecles d'accés ràpid de la interfície de Visual Studio."], "ans": 1, "exp": "Una solució (.sln/.slnx) és un contenidor/índex d'alt nivell que agrupa projectes (.csproj) relacionats, però no conté codi C#."}, {"id": 23, "bloc": "A1.2", "type": "mcq", "q": "Has creat un projecte de tipus 'Biblioteca de Classes' (Class Library) a Visual Studio i intentes prémer F5 per executar-lo directament. Què passa?", "opts": ["S'executa normalment obrint una finestra de consola buida.", "Compila una .dll reutilitzable però no es pot executar directament sola.", "Visual Studio la converteix automàticament en un executable Self-Contained.", "Només es pot executar si canvies la configuració de Debug a Release."], "ans": 1, "exp": "Una biblioteca de classes genera una .dll sense punt d'entrada Main(); per executar-la ha de ser referenciada per una aplicació (ex: Consola) marcada com a projecte d'inici."}, {"id": 24, "bloc": "A1.2", "type": "mcq", "q": "Quina combinació descriu CORRECTAMENT el Mode RELEASE respecte al Mode DEBUG en compilar a Visual Studio?", "opts": ["Optimitzacions desactivades, fitxers .pdb complets i sortida a bin/Release/.", "Optimitzacions activades, fitxers .pdb complets i sortida a bin/Debug/.", "Optimitzacions activades, fitxers .pdb mínims o absents i sortida a bin/Release/.", "Optimitzacions desactivades, fitxers .pdb mínims o absents i sortida a bin/Release/."], "ans": 2, "exp": "Mode Release = producció: optimitzacions ACTIVADES, símbols .pdb mínims/absents, sortida a bin/Release/netX.0/. (Debug té optimitzacions OFF i .pdb complets)."}, {"id": 25, "bloc": "A1.2", "type": "mcq", "q": "Quan instal·les un paquet NuGet (com MySqlConnector) al teu projecte .NET, on es descarreguen FÍSICAMENT els fitxers del paquet i on queda anotada la dependència?", "opts": ["Es descarreguen a bin/Debug/ i la dependència s'anota dins Program.cs.", "Es descarreguen a la Cache Global de l'usuari i s'anoten al .csproj.", "Es descarreguen a la carpeta del sistema operatiu Windows i s'anoten manualment dins del fitxer de solució .sln.", "Es descarreguen a la carpeta del projecte i s'han de copiar manualment en cada PC."], "ans": 1, "exp": "NuGet guarda els paquets una sola vegada a la Cache Global de l'usuari (~/.nuget/packages/) per estalviar espai, i el .csproj desa la referència."}, {"id": 26, "bloc": "A1.2", "type": "mcq", "q": "Has d'entregar una aplicació C# a un client que fa servir Windows x64 però NO té el .NET Runtime instal·lat ni permisos per instal·lar-lo. Quin tipus de publicació has d'escollir?", "opts": ["Framework-dependent en mode Debug", "Framework-dependent en mode Release", "Self-Contained (auto-contingut) en mode Release", "Biblioteca de classes (.dll) en mode Release"], "ans": 2, "exp": "Self-Contained empaqueta el .NET Runtime dins la publicació (idealment Single File) perquè funcioni en equips sense .NET instal·lat."}, {"id": 27, "bloc": "A1.2", "type": "vf", "q": "CERT O FALS: A Visual Studio Code, el complement Emmet per escriure HTML ràpidament s'ha de descarregar obligatòriament des del Marketplace perquè no ve integrat per defecte.", "ans": 1, "exp": "FALS! Emmet ja ve integrat per defecte dins de Visual Studio Code (el que s'ha d'instal·lar a part són extensions com Prettier, Live Server o C# Dev Kit)."}, {"id": 28, "bloc": "A1.2", "type": "vf", "q": "CERT O FALS: La refactorització automàtica d'un IDE (com canviar el nom d'una variable a tot el projecte) modifica el comportament funcional extern del programa.", "ans": 1, "exp": "FALS! Refactoritzar millora l'estructura interna i llegibilitat del codi SENSE canviar el comportament extern del programa."}, {"id": 29, "bloc": "A1.3", "type": "mcq", "q": "Una multinacional inicia un projecte enorme, molt car i amb un risc tecnològic altíssim; necessita avaluar la viabilitat i els riscos a cada volta abans d'invertir més diners. Quin model de cicle de vida és el més indicat?", "opts": ["Model en Cascada pur", "Cascada amb realimentació", "Model en Espiral", "Programació en parelles"], "ans": 2, "exp": "El Model en Espiral treballa en voltes (Planificació → Anàlisi de Riscos → Desenvolupament → Avaluació) i destaca per l'anàlisi de riscos a cada volta."}, {"id": 30, "bloc": "A1.3", "type": "mcq", "q": "Quin és un inconvenient característic del Model Iteratiu i Incremental en comparació amb el Model en Cascada?", "opts": ["Obliga a conèixer el 100% dels requisits tancats el primer dia.", "El client no pot provar cap versió parcial fins a acabar el projecte.", "És més difícil estimar el cost total a l'inici i hi ha risc de no acabar mai.", "Impedeix completament acceptar canvis del client un cop iniciat el codi."], "ans": 2, "exp": "L'Iteratiu i Incremental permet entregues parcials i accepta canvis, però dificulta estimar el cost final a l'inici i pot allargar-se indefinidament."}, {"id": 31, "bloc": "A1.3", "type": "mcq", "q": "Quin dels enunciats següents NO forma part dels 4 valors oficials del Manifest Àgil?", "opts": ["Individus i interaccions per sobre de processos i eines.", "Programari que funciona per sobre d'una documentació exhaustiva.", "Planificació contractual estricta per sobre de la resposta al canvi.", "Col·laboració amb el client per sobre de la negociació del contracte."], "ans": 2, "exp": "El 4t valor diu just el contrari: 'Resposta davant del canvi per sobre de seguir un pla'!"}, {"id": 32, "bloc": "A1.3", "type": "mcq", "q": "Quina afirmació descriu millor l'organització típica d'un equip que treballa amb metodologies àgils?", "opts": ["Equips grans (+50 persones), molts nivells jeràrquics formals i documentació molt extensa abans de programar.", "Equips petits (<=10), pocs rols, comunicació directa i client integrat.", "Equips aïllats on el client només apareix el primer dia i el dia de l'entrega final.", "Equips sense cap metodologia, sense reunions i sense proves fins al manteniment."], "ans": 1, "exp": "Les metodologies àgils promouen equips petits (<=10), pocs rols, comunicació directa cara a cara i implicació contínua del client."}, {"id": 33, "bloc": "A1.3", "type": "mcq", "q": "En un equip Scrum, el client demana canviar l'ordre d'importància de dues funcionalitats abans del proper Sprint. Qui té la responsabilitat de decidir i prioritzar els requisits?", "opts": ["El Scrum Master", "El Product Owner", "El tester de l'Scrum Team", "L'administrador de Jira"], "ans": 1, "exp": "El Product Owner (PO) és el representant del client i responsable de definir i prioritzar els requisits. El Scrum Master vetlla pel procés i elimina obstacles."}, {"id": 34, "bloc": "A1.3", "type": "mcq", "q": "Quina és la responsabilitat principal del SCRUM MASTER dins d'un projecte?", "opts": ["Programar les parts més difícils del codi i signar el contracte amb el client.", "Vetllar perquè es segueixi la metodologia Scrum i eliminar obstacles de l'equip.", "Decidir el pressupost comercial i redactar la documentació exhaustiva del contracte.", "Substituir el Product Owner a les reunions de priorització de requisits."], "ans": 1, "exp": "El Scrum Master és un facilitador: assegura que l'equip aplica bé Scrum i resol bloquejos perquè puguin treballar sense entrebancs."}, {"id": 35, "bloc": "A1.3", "type": "mcq", "q": "Quina combinació de durades i resultat defineix un projecte SCRUM estàndard?", "opts": ["Sprints d'1–4 setmanes, Daily de ~15 min i un executable per sprint.", "Sprints semestrals de 6 mesos, reunió mensual de 2 hores i un document d'anàlisi contractual per sprint.", "Flux continu sense sprints, sense rols definits i límit WIP obligatori a cada columna.", "Fases seqüencials rígides sense retorn i una única entrega final al cap d'un any."], "ans": 0, "exp": "Scrum treballa en Sprints d'1 a 4 setmanes, fa reunions diàries (Daily Scrum) de ~15 min i entrega un executable funcional al final de cada sprint."}, {"id": 36, "bloc": "A1.3", "type": "mcq", "q": "En un tauler Kanban, per a què serveix exactament establir un límit WIP (Work In Progress) a la columna 'In Progress'?", "opts": ["Per obligar l'equip a treballar en tantes tasques simultànies com sigui possible.", "Per limitar les targetes simultànies a una columna i evitar colls d'ampolla.", "Per esborrar automàticament les targetes del Backlog al final de cada setmana.", "Per assignar obligatòriament el rol de Product Owner i Scrum Master a cada targeta."], "ans": 1, "exp": "WIP (Work In Progress) limita el nombre màxim de targetes en curs en una columna per evitar colls d'ampolla i acabar les tasques abans."}, {"id": 37, "bloc": "A1.3", "type": "mcq", "q": "En un tauler Kanban ampliat, quina funció compleix la columna 'Backlog' respecte a 'In Review / In Testing'?", "opts": ["Backlog conté tasques acabades i In Review les tasques descartades pel client.", "Backlog conté tasques noves encara no iniciades i In Review les que s'estan provant.", "Backlog és la columna on es programen les tasques i In Review on s'assigna el responsable.", "Totes dues són sinònims exactes de la columna Done en projectes grans."], "ans": 1, "exp": "Backlog agrupa totes les noves tasques pendents que encara no s'han iniciat; In Review / In Testing serveix per validar i provar les targetes abans de Done."}, {"id": 38, "bloc": "A1.3", "type": "mcq", "q": "Una empresa busca una aplicació web de CODI LLIURE (gratuïta) i senzilla centrada principalment en la gestió de tiquets i incidències (bugs). Quina eina dels apunts encaixa exactament?", "opts": ["Jira", "Trello", "Mantis BT", "Visual Studio Installer"], "ans": 2, "exp": "Mantis BT (Mantis Bug Tracker) és de codi lliure i orientada a gestió senzilla de tiquets/bugs. Jira i Trello són d'Atlassian (comercial / freemium)."}, {"id": 39, "bloc": "A1.3", "type": "vf", "q": "CERT O FALS: Tant Jira com Trello són propietat de la mateixa companyia (Atlassian), però Jira està molt orientada a mitjanes/grans empreses amb imputació de temps i informes mentre Trello destaca per taulers Kanban senzills.", "ans": 0, "exp": "CERT! Totes dues són d'Atlassian: Jira és l'estàndard complet per a mitjanes/grans empreses i Trello és l'eina Kanban visual i intuïtiva (gratuïta amb límits d'adjunts)."}, {"id": 40, "bloc": "A1.3", "type": "vf", "q": "CERT O FALS: La pràctica del 'Pair Programming' (programació en parelles) és pròpia de les metodologies pesades i consisteix que dos programadors treballin separats sense parlar-se per doblar les línies de codi.", "ans": 1, "exp": "FALS! El Pair Programming es fomenta en metodologies àgils i consisteix que dos programadors treballin junts davant del mateix ordinador per millorar la qualitat del codi i reduir errors."}];
+const STORAGE_KEY = "mp0487_a1_hard40_v1";
+
+let state = {
+  mode: "instant",     // "instant" | "exam"
+  examGraded: false,
+  filter: "ALL",
+  order: RAW_QUESTIONS.map(q => q.id),
+  optMaps: {},         // qid -> array of original indices in displayed order
+  answers: {}          // qid -> selected original option index
+};
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initOptMaps() {
+  state.optMaps = {};
+  RAW_QUESTIONS.forEach(q => {
+    if (q.type === "mcq") state.optMaps[q.id] = shuffleArr([0, 1, 2, 3]);
+    else state.optMaps[q.id] = [0, 1];
+  });
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && saved.optMaps && Object.keys(saved.optMaps).length === RAW_QUESTIONS.length) {
+      state = saved;
+      return;
+    }
+  } catch(e) {}
+  initOptMaps();
+}
+
+function getQ(id) { return RAW_QUESTIONS.find(q => q.id === id); }
+
+function isRevealed(qid) {
+  if (state.answers[qid] === undefined) return false;
+  return state.mode === "instant" || state.examGraded;
+}
+
+function computeStats() {
+  let done = 0, ok = 0, bad = 0;
+  RAW_QUESTIONS.forEach(q => {
+    const a = state.answers[q.id];
+    if (a !== undefined) {
+      done++;
+      if (state.mode === "instant" || state.examGraded) {
+        if (a === q.ans) ok++; else bad++;
+      }
+    }
+  });
+  return { done, ok, bad, total: RAW_QUESTIONS.length };
+}
+
+function updateHeader() {
+  const { done, ok, bad, total } = computeStats();
+  document.getElementById("st-done").textContent = `${done}/${total}`;
+  document.getElementById("prog-bar").style.width = `${(done / total) * 100}%`;
+
+  const showScore = (state.mode === "instant" && done > 0) || state.examGraded;
+  document.getElementById("st-ok").textContent = `✓ ${ok}`;
+  document.getElementById("st-bad").textContent = `✗ ${bad}`;
+  if (showScore) {
+    const denom = state.examGraded ? total : done;
+    const nota = ((ok / denom) * 10).toFixed(2);
+    document.getElementById("st-nota").textContent = `Nota: ${nota}/10`;
+  } else {
+    document.getElementById("st-nota").textContent = "Nota: —";
+  }
+
+  document.getElementById("btn-mode-instant").classList.toggle("active", state.mode === "instant");
+  document.getElementById("btn-mode-exam").classList.toggle("active", state.mode === "exam");
+  document.getElementById("btn-grade-exam").style.display = (state.mode === "exam" && !state.examGraded) ? "inline-block" : "none";
+
+  document.querySelectorAll("#filter-row .ctrl").forEach(b => {
+    b.classList.toggle("active", b.dataset.f === state.filter);
+  });
+
+  const sumBox = document.getElementById("summary-box");
+  if ((state.mode === "instant" && done === total) || state.examGraded) {
+    const nota = ((ok / total) * 10).toFixed(2);
+    document.getElementById("sum-grade").textContent = `${nota} / 10`;
+    let msg = `Has encertat ${ok} de ${total} preguntes (${bad} fallades). `;
+    if (nota >= 9) msg += "Nivell excel·lent — estàs llest per treure un 10!";
+    else if (nota >= 7) msg += "Molt bona nota! Repassa les poques que has fallat i ho tens!";
+    else if (nota >= 5) msg += "Aprovat! Fes clic a 'Repetir només les fallades' per pujar nota.";
+    else msg += "Repassa les explicacions en vermell i torna-hi — ara les recordaràs totes!";
+    document.getElementById("sum-msg").textContent = msg;
+    sumBox.classList.add("show");
+  } else {
+    sumBox.classList.remove("show");
+  }
+}
+
+function render() {
+  const quiz = document.getElementById("quiz");
+  quiz.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  let shown = 0;
+
+  state.order.forEach((qid, idx) => {
+    const q = getQ(qid);
+    const chosen = state.answers[qid];
+    const revealed = isRevealed(qid);
+    const isCorrect = revealed && chosen === q.ans;
+    const isWrong = revealed && chosen !== q.ans;
+
+    if (state.filter === "A1.1" && q.bloc !== "A1.1") return;
+    if (state.filter === "A1.2" && q.bloc !== "A1.2") return;
+    if (state.filter === "A1.3" && q.bloc !== "A1.3") return;
+    if (state.filter === "FAILED" && !isWrong) return;
+    shown++;
+
+    const card = document.createElement("div");
+    card.className = "q-card" + (isCorrect ? " is-ok" : isWrong ? " is-bad" : "");
+    const blocClass = q.bloc.replace(".", "");
+    const typeLabel = q.type === "vf" ? "Cert / Fals" : "Tipus Test";
+
+    card.innerHTML = `
+      <div class="q-meta">
+        <span class="tag ${blocClass}">${q.bloc} · ${typeLabel}</span>
+        <span class="q-num">Pregunta ${idx + 1} / ${RAW_QUESTIONS.length}</span>
+      </div>
+      <p class="q-text">${q.q}</p>
+    `;
+
+    const optsDiv = document.createElement("div");
+    optsDiv.className = "opts" + (q.type === "vf" ? " vf-grid" : "");
+    const optOrder = state.optMaps[qid] || (q.type === "mcq" ? [0,1,2,3] : [0,1]);
+
+    optOrder.forEach((origIdx, dispIdx) => {
+      const btn = document.createElement("button");
+      btn.className = "opt";
+      const text = q.type === "vf" ? (origIdx === 0 ? "CERT" : "FALS") : q.opts[origIdx];
+      const badge = q.type === "vf" ? (origIdx === 0 ? "V" : "F") : letters[dispIdx];
+      btn.innerHTML = `<span class="opt-letter">${badge}</span><span>${text}</span>`;
+
+      if (revealed) {
+        btn.disabled = true;
+        if (origIdx === q.ans) btn.classList.add("correct");
+        else if (origIdx === chosen) btn.classList.add("wrong");
+      } else if (chosen === origIdx) {
+        btn.classList.add("selected");
+      }
+
+      btn.onclick = () => selectAnswer(qid, origIdx);
+      optsDiv.appendChild(btn);
+    });
+    card.appendChild(optsDiv);
+
+    const exp = document.createElement("div");
+    exp.className = "exp" + (revealed ? " show " + (isCorrect ? "ok" : "bad") : "");
+    exp.innerHTML = (isCorrect ? "<b>✓ Correcte!</b> " : "<b>✗ Incorrecte.</b> ") + q.exp;
+    card.appendChild(exp);
+
+    quiz.appendChild(card);
+  });
+
+  if (shown === 0) {
+    quiz.innerHTML = `<div class="q-card" style="text-align:center;color:#94a3b8">No hi ha cap pregunta en aquest filtre ara mateix!</div>`;
+  }
+  updateHeader();
+}
+
+function selectAnswer(qid, origIdx) {
+  if (state.mode === "instant" && state.answers[qid] !== undefined) return;
+  if (state.mode === "exam" && state.examGraded) return;
+  state.answers[qid] = origIdx;
+  saveState();
+  render();
+}
+
+function setMode(m) {
+  if (state.mode === m) return;
+  state.mode = m;
+  state.examGraded = false;
+  saveState();
+  render();
+}
+
+function gradeExam() {
+  const { done, total } = computeStats();
+  if (done < total && !confirm(`Només has respost ${done}/${total} preguntes. Vols corregir l'examen ara igualment?`)) return;
+  state.examGraded = true;
+  saveState();
+  render();
+  document.getElementById("summary-box").scrollIntoView({ behavior: "smooth" });
+}
+
+function setFilter(f) {
+  state.filter = f;
+  saveState();
+  render();
+}
+
+function shuffleAll() {
+  state.order = shuffleArr(RAW_QUESTIONS.map(q => q.id));
+  initOptMaps();
+  state.answers = {};
+  state.examGraded = false;
+  state.filter = "ALL";
+  saveState();
+  render();
+  showToast("Preguntes i opcions barrejades!");
+}
+
+function retryFailed() {
+  const failedIds = RAW_QUESTIONS.filter(q => {
+    const a = state.answers[q.id];
+    return a !== undefined && a !== q.ans;
+  }).map(q => q.id);
+  if (!failedIds.length) { showToast("No tens cap fallada!"); return; }
+  failedIds.forEach(id => {
+    delete state.answers[id];
+    const q = getQ(id);
+    if (q.type === "mcq") state.optMaps[id] = shuffleArr([0,1,2,3]);
+  });
+  state.order = shuffleArr(failedIds).concat(RAW_QUESTIONS.map(q => q.id).filter(id => !failedIds.includes(id)));
+  state.examGraded = false;
+  state.filter = "ALL";
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast(`Les ${failedIds.length} fallades s'han posat a dalt per repetir!`);
+}
+
+function resetAll() {
+  if (!confirm("Segur que vols reiniciar totes les respostes?")) return;
+  state.answers = {};
+  state.examGraded = false;
+  state.filter = "ALL";
+  initOptMaps();
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function copyResults() {
+  const { done, ok, bad, total } = computeStats();
+  const nota = done > 0 ? ((ok / (state.examGraded ? total : done)) * 10).toFixed(2) : "0.00";
+  const failed = RAW_QUESTIONS.filter(q => state.answers[q.id] !== undefined && state.answers[q.id] !== q.ans);
+  let txt = `TEST DIFÍCIL 40 · MP0487 AEA A1\nFetes: ${done}/${total} | Encerts: ${ok} | Fallades: ${bad} | Nota: ${nota}/10\n`;
+  if (failed.length) {
+    txt += `\nFALLADES (${failed.length}):\n` + failed.map(q => `P${q.id} (${q.bloc}): ${q.q}`).join("\n");
+  }
+  navigator.clipboard.writeText(txt).then(() => showToast("Resultats copiats al porta-retalls!"));
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+loadState();
+render();
+</script>
+</body>
+</html>
